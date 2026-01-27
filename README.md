@@ -39,8 +39,6 @@
 
 ## 🎯 Demo
 
-### Frontend Interface
-
 [![Video](https://img.youtube.com/vi/FuJsNbwktXA/0.jpg)](https://youtu.be/FuJsNbwktXA)
 
 
