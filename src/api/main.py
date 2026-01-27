@@ -27,7 +27,13 @@ app = FastAPI(
 # Add CORS middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # In production, specify exact origins
+    allow_origins=[
+        "http://localhost:3000",
+        "http://localhost:8080", 
+        "https://nextwatch-frontend.onrender.com",  # Production frontend
+        "https://nextwatch-api.onrender.com",  # Production API docs
+        "*"  # Allow all for development (remove in strict production)
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
