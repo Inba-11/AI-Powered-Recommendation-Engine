@@ -40,7 +40,7 @@
 ## 🎯 Demo
 
 ### Frontend Interface
-<img src="docs/images/frontend-demo.png" alt="NextWatch Frontend" width="800">
+
 
 ### Key Capabilities
 - **Personalized Recommendations** - AI-powered movie suggestions
