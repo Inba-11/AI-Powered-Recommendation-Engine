@@ -18,7 +18,6 @@ services:
   - type: web
     name: nextwatch-frontend
     env: static
-    region: oregon
     plan: free
     buildCommand: echo "Static site - no build needed"
     staticPublishPath: ./frontend
