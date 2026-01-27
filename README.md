@@ -374,11 +374,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 **Inba** - [@Inba-11](https://github.com/Inba-11)
 
-Project Link: [https://github.com/Inba-11/AI-Powered-Recommendation-Engine](https://github.com/Inba-11/AI-Powered-Recommendation-Engine)
-
----
-
-## ⭐ Star History
+[![Video](https://img.youtube.com/vi/FuJsNbwktXA/0.jpg)](https://youtu.be/FuJsNbwktXA)
 
 If you find this project useful, please consider giving it a star! ⭐
 
