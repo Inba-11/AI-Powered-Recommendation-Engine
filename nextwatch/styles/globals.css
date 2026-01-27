@@ -1,0 +1,28 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  @apply scroll-smooth;
+}
+
+body {
+  @apply bg-dark-950 text-white;
+}
+
+/* Custom utility classes */
+.glass {
+  @apply bg-white/10 backdrop-blur-md border border-white/20 rounded-lg;
+}
+
+.btn-primary {
+  @apply px-6 py-2.5 bg-gradient-to-r from-neon-500 to-neon-600 hover:from-neon-600 hover:to-neon-700 rounded-lg font-semibold transition-all duration-300;
+}
+
+.btn-secondary {
+  @apply px-6 py-2.5 bg-white/10 hover:bg-white/20 rounded-lg font-semibold transition-all duration-300;
+}
+
+.card {
+  @apply glass p-6 hover:bg-white/20 transition-all duration-300;
+}

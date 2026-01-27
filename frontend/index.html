@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NextWatch - Discover Your Next Favorite Movie</title>
+    <meta name="description" content="AI-powered movie recommendations tailored just for you">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #E50914;
+            --primary-dark: #B20710;
+            --accent: #00D9FF;
+            --bg-dark: #141414;
+            --bg-card: #1F1F1F;
+            --bg-hover: #2A2A2A;
+            --text-primary: #FFFFFF;
+            --text-secondary: #B3B3B3;
+            --border: #333333;
+            --success: #46D369;
+            --warning: #FFB800;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(180deg, rgba(20, 20, 20, 1) 0%, rgba(20, 20, 20, 0.95) 100%);
+            padding: 1.5rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(10px);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .tagline {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: linear-gradient(180deg, var(--bg-dark) 0%, rgba(20, 20, 20, 0.8) 100%);
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--text-secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto 2rem;
+        }
+
+        /* User Input Section */
+        .input-section {
+            max-width: 600px;
+            margin: 0 auto 3rem;
+            padding: 0 2rem;
+        }
+
+        .input-group {
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .input-group:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(229, 9, 20, 0.1);
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.75rem;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 1rem;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 1rem 2rem;
+            margin-top: 1rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: var(--text-primary);
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(229, 9, 20, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Loading State */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            margin: 0 auto 1rem;
+            border: 4px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Recommendations Section */
+        .recommendations {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            display: none;
+        }
+
+        .recommendations.active {
+            display: block;
+        }
+
+        .section-title {
+            font-size: 1.75rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 2rem;
+            background: linear-gradient(180deg, var(--primary) 0%, var(--accent) 100%);
+            border-radius: 2px;
+        }
+
+        .movie-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .movie-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            border: 1px solid var(--border);
+            position: relative;
+            transform-style: preserve-3d;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-12px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(229, 9, 20, 0.3), 0 0 0 1px var(--primary);
+            border-color: var(--primary);
+        }
+
+        .movie-card:hover .movie-poster::after {
+            opacity: 0.15;
+        }
+
+        .movie-poster::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+
+        .movie-poster {
+            width: 100%;
+            height: 280px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px 12px 0 0;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .movie-poster img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .movie-poster .poster-placeholder {
+            font-size: 64px;
+            opacity: 0.3;
+        }
+
+
+        .movie-info {
+            padding: 1.25rem;
+        }
+
+        .movie-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .movie-rating {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .rating-stars {
+            color: var(--warning);
+            font-size: 1.1rem;
+        }
+
+        .rating-value {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .confidence {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .movie-genres {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .genre-tag {
+            padding: 0.25rem 0.75rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .movie-explanation {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            padding-top: 0.75rem;
+            border-top: 1px solid var(--border);
+        }
+
+        /* Lucky Button */
+        .btn-lucky {
+            background: linear-gradient(135deg, var(--accent) 0%, #00B8D4 100%);
+            color: var(--bg-dark);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+            margin-top: 1rem;
+            width: 100%;
+        }
+
+        .btn-lucky:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 217, 255, 0.3);
+        }
+
+        /* Trailer Button */
+        .trailer-btn {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: rgba(255, 0, 0, 0.8);
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-top: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .trailer-btn:hover {
+            background: rgba(255, 0, 0, 1);
+            transform: scale(1.05);
+        }
+
+        .trailer-btn::before {
+            content: '▶ ';
+        }
+
+        /* Stats Section */
+        .stats {
+            max-width: 1400px;
+            margin: 0 auto 3rem;
+            padding: 0 2rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-secondary);
+            border-top: 1px solid var(--border);
+            margin-top: 4rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .movie-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .movie-card {
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        .movie-card:nth-child(1) {
+            animation-delay: 0.1s;
+        }
+
+        .movie-card:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .movie-card:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+
+        .movie-card:nth-child(4) {
+            animation-delay: 0.4s;
+        }
+
+        .movie-card:nth-child(5) {
+            animation-delay: 0.5s;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div>
+                <div class="logo">NextWatch</div>
+                <div class="tagline">Discover your next favorite movie</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h1>AI-Powered Movie Recommendations</h1>
+        <p>Get personalized movie suggestions tailored to your taste, powered by advanced machine learning</p>
+    </section>
+
+    <!-- User Input -->
+    <section class="input-section">
+        <div class="input-group">
+            <label for="userId">Enter Your User ID</label>
+            <input type="number" id="userId" placeholder="e.g., 1" min="1" autocomplete="off">
+            <button class="btn-primary" onclick="getRecommendations()">
+                Get My Recommendations
+            </button>
+            <button class="btn-lucky" onclick="feelingLucky()">
+                🎲 I'm Feeling Lucky!
+            </button>
+        </div>
+    </section>
+
+    <!-- Loading State -->
+    <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <p>Finding perfect movies for you...</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats" id="stats" style="display: none;">
+        <div class="stat-card">
+            <div class="stat-value" id="statMovies">0</div>
+            <div class="stat-label">Movies Recommended</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="statTime">0ms</div>
+            <div class="stat-label">Response Time</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="statCache">--</div>
+            <div class="stat-label">Cache Status</div>
+        </div>
+    </div>
+
+    <!-- Recommendations -->
+    <section class="recommendations" id="recommendations">
+        <h2 class="section-title">Your Personalized Recommendations</h2>
+        <div class="movie-grid" id="movieGrid"></div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>NextWatch &copy; 2026 | Powered by Advanced AI & Machine Learning</p>
+        <p style="margin-top: 0.5rem; font-size: 0.85rem;">
+            Built with ❤️ using PyTorch, FastAPI, and Modern Web Technologies
+        </p>
+    </footer>
+
+    <script>
+        const API_URL = 'http://localhost:8000';
+
+        function getStars(rating) {
+            const fullStars = Math.floor(rating);
+            const hasHalf = rating % 1 >= 0.5;
+            let stars = '★'.repeat(fullStars);
+            if (hasHalf) stars += '½';
+            stars += '☆'.repeat(5 - Math.ceil(rating));
+            return stars;
+        }
+
+        async function getRecommendations() {
+            const userId = document.getElementById('userId').value;
+
+            if (!userId) {
+                alert('Please enter a user ID');
+                return;
+            }
+
+            // Show loading
+            document.getElementById('loading').classList.add('active');
+            document.getElementById('recommendations').classList.remove('active');
+            document.getElementById('stats').style.display = 'none';
+
+            const startTime = performance.now();
+
+            try {
+                const response = await fetch(`${API_URL}/recommendations`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        user_id: parseInt(userId),
+                        n_recommendations: 10,
+                        exclude_rated: true
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to fetch recommendations');
+                }
+
+                const data = await response.json();
+                const endTime = performance.now();
+                const responseTime = Math.round(endTime - startTime);
+
+                displayRecommendations(data.recommendations, responseTime);
+
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to get recommendations. Make sure the API server is running.');
+            } finally {
+                document.getElementById('loading').classList.remove('active');
+            }
+        }
+
+        function displayRecommendations(recommendations, responseTime) {
+            const grid = document.getElementById('movieGrid');
+            grid.innerHTML = '';
+
+            recommendations.forEach(movie => {
+                const card = document.createElement('div');
+                card.className = 'movie-card';
+
+                const rating = movie.predicted_rating || 4.0;
+                const stars = getStars(rating);
+                const genres = movie.genres || [];
+
+                // Generate YouTube search URL for trailer
+                const trailerUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(movie.title + ' trailer')}`;
+
+                card.innerHTML = `
+                    <div class="movie-poster">
+                        ${movie.poster_url ?
+                        `<img src="${movie.poster_url}" alt="${movie.title}" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                             <div class="poster-placeholder" style="display:none;">🎬</div>` :
+                        `<div class="poster-placeholder">🎬</div>`
+                    }
+                    </div>
+                    <div class="movie-info">
+                        <div class="movie-title">${movie.title}</div>
+                        <div class="movie-rating">
+                            <span class="rating-stars">${stars}</span>
+                            <span class="rating-value">${rating.toFixed(1)}</span>
+                            <span class="confidence">(${Math.round(movie.confidence * 100)}%)</span>
+                        </div>
+                        <div class="movie-genres">
+                            ${genres.slice(0, 3).map(g => `<span class="genre-tag">${g}</span>`).join('')}
+                        </div>
+                        <div class="movie-explanation">
+                            ${movie.explanation || 'Recommended based on your preferences'}
+                        </div>
+                        <a href="${trailerUrl}" target="_blank" class="trailer-btn">Watch Trailer</a>
+                    </div>
+                `;
+
+                grid.appendChild(card);
+            });
+
+            // Update stats
+            document.getElementById('statMovies').textContent = recommendations.length;
+            document.getElementById('statTime').textContent = `${responseTime}ms`;
+            document.getElementById('statCache').textContent = responseTime < 100 ? 'HIT' : 'MISS';
+            document.getElementById('stats').style.display = 'grid';
+
+            // Show recommendations
+            document.getElementById('recommendations').classList.add('active');
+
+            // Scroll to recommendations
+            document.getElementById('recommendations').scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }
+
+        // Allow Enter key to submit
+        document.getElementById('userId').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                getRecommendations();
+            }
+        });
+
+        // I'm Feeling Lucky - Get a random recommendation
+        async function feelingLucky() {
+            // Show loading
+            document.getElementById('loading').classList.add('active');
+            document.getElementById('recommendations').classList.remove('active');
+            document.getElementById('stats').style.display = 'none';
+
+            const startTime = performance.now();
+
+            try {
+                // Use a random user ID (1-100)
+                const randomUserId = Math.floor(Math.random() * 100) + 1;
+
+                const response = await fetch(`${API_URL}/recommendations`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        user_id: randomUserId,
+                        n_recommendations: 1,
+                        exclude_rated: true
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to fetch recommendations');
+                }
+
+                const data = await response.json();
+                const endTime = performance.now();
+                const responseTime = Math.round(endTime - startTime);
+
+                // Display single movie
+                displayRecommendations(data.recommendations, responseTime);
+
+                // Update section title
+                document.querySelector('.section-title').textContent = '🎲 Your Lucky Pick!';
+
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to get lucky pick. Make sure the API server is running.');
+            } finally {
+                document.getElementById('loading').classList.remove('active');
+            }
+        }
+    </script>
+</body>
+
+</html>
